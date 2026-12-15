@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "Tra Cứu Tháng Sinh Con Trai, Con Gái",
+  "short_name": "Tra Cứu Tháng Sinh",
+  "description": "Tra cứu tháng thụ thai âm lịch và tính ngược ngày sinh.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f9",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./icons/icon-192.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

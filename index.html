@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="theme-color" content="#4f46e5">\n    <meta name="description" content="Tra cứu tháng thụ thai âm lịch và tính ngược ngày sinh.">\n    <link rel="manifest" href="./manifest.webmanifest">\n    <link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml">\n    <link rel="apple-touch-icon" href="./icons/icon-192.svg">\n    <meta name="apple-mobile-web-app-capable" content="yes">\n    <meta name="apple-mobile-web-app-status-bar-style" content="default">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Tra Cứu Tháng Sinh Con Trai, Con Gái</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-badge">
+            <span>☯️</span>
+            <span>CẨM NANG LỊCH ÂM & GIA ĐÌNH</span>
+        </div>
+        <h1>Tra Cứu Tháng Sinh Con Trai, Con Gái</h1>
+        <p>Xem nhanh tháng thụ thai âm lịch phù hợp theo tuổi vợ chồng</p>
+    </header>
+
+    <main class="container">
+        <!-- Thanh điều hướng 3 Tab (Mặc định Tab 1: Lọc Tháng Cả Năm) -->
+        <nav class="nav-tabs" aria-label="Chế độ tra cứu">
+            <button type="button" class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)">
+                <span class="tab-icon">📅</span>
+                <span>1. Lọc Tháng Cả Năm</span>
+            </button>
+            <button type="button" class="tab-btn" id="tab-btn-2" onclick="switchTab(2)">
+                <span class="tab-icon">🔍</span>
+                <span>2. Tra Cứu Theo Tháng</span>
+            </button>
+            <button type="button" class="tab-btn" id="tab-btn-3" onclick="switchTab(3)">
+                <span class="tab-icon">🔄</span>
+                <span>3. Tính Ngược Từ Ngày Sinh</span>
+            </button>
+        </nav>
+
+        <!-- TAB 1 (MẶC ĐỊNH): LỌC THÁNG CẢ NĂM -->
+        <section id="tab-panel-1">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">📅 Lọc Tháng Thụ Thai Cả Năm</h2>
+                        <p class="card-subtitle">Nhập tuổi âm lịch (tuổi mụ) hoặc tính từ năm sinh của hai vợ chồng</p>
+                    </div>
+                    <div class="input-toolbar">
+                        <div class="mode-switch">
+                            <button type="button" class="mode-btn active" id="t1-mode-direct" onclick="setInputMode('direct')">
+                                Nhập Tuổi Mụ
+                            </button>
+                            <button type="button" class="mode-btn" id="t1-mode-year" onclick="setInputMode('year')">
+                                Tính Từ Năm Sinh
+                            </button>
+                        </div>
+                        <button type="button" class="sample-btn" onclick="applySampleExample()">
+                            <span>✨</span>
+                            <span>Khôi phục mẫu</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chế độ 1: Nhập tuổi mụ trực tiếp -->
+                <div id="t1-group-direct" class="couple-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="t1-husband-age">
+                            <span>Tuổi mụ Chồng (Âm lịch)</span>
+                        </label>
+                        <input type="number" id="t1-husband-age" class="form-control" inputmode="numeric" min="18" max="80" value="25" oninput="handleDirectAgeInput('husband', this.value)">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="t1-wife-age">
+                            <span>Tuổi mụ Vợ (Âm lịch)</span>
+                        </label>
+                        <input type="number" id="t1-wife-age" class="form-control" inputmode="numeric" min="18" max="60" value="23" oninput="handleDirectAgeInput('wife', this.value)">
+                    </div>
+                </div>
+
+                <!-- Chế độ 2: Tính tự động từ năm sinh & năm thụ thai -->
+                <div id="t1-group-year" class="form-grid-3 hidden">
+                    <div class="form-group span-full-mobile">
+                        <label class="form-label" for="t1-conception-year">
+                            <span>Năm thụ thai (Âm lịch)</span>
+                        </label>
+                        <select id="t1-conception-year" class="form-control" onchange="handleYearSelect()"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="t1-husband-year">
+                            <span>Năm sinh Chồng</span>
+                            <span class="form-hint" id="t1-husband-calc-badge">25 tuổi</span>
+                        </label>
+                        <select id="t1-husband-year" class="form-control" onchange="handleYearSelect()"></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="t1-wife-year">
+                            <span>Năm sinh Vợ</span>
+                            <span class="form-hint" id="t1-wife-calc-badge">23 tuổi</span>
+                        </label>
+                        <select id="t1-wife-year" class="form-control" onchange="handleYearSelect()"></select>
+                    </div>
+                </div>
+
+                <!-- Thanh bộ lọc nhanh theo giới tính mong muốn -->
+                <div class="filter-bar">
+                    <div class="filter-buttons">
+                        <button type="button" class="filter-btn active-all" id="filter-all" onclick="setMonthFilter('ALL')">
+                            Tất cả 12 tháng
+                        </button>
+                        <button type="button" class="filter-btn" id="filter-boy" onclick="setMonthFilter('BOY')">
+                            👦 Chỉ hiện Bé Trai
+                        </button>
+                        <button type="button" class="filter-btn" id="filter-girl" onclick="setMonthFilter('GIRL')">
+                            👧 Chỉ hiện Bé Gái
+                        </button>
+                    </div>
+                    <div class="filter-summary" id="filter-summary-text">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+
+                <!-- Lưới 12 tháng âm lịch -->
+                <div class="months-grid" id="all-months-grid">
+                    <!-- Render bằng JS -->
+                </div>
+            </div>
+
+            <!-- Khối hướng dẫn chuẩn bị sức khỏe & canh ngày rụng trứng (Tab 1) -->
+            <div class="secret-guide-box" data-guide-slot></div>
+        </section>
+
+        <!-- TAB 2: TRA CỨU THEO THÁNG -->
+        <section id="tab-panel-2" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">🔍 Tra Cứu Theo Tháng</h2>
+                        <p class="card-subtitle">Chọn cụ thể tháng dự định thụ thai âm lịch để xem kết quả</p>
+                    </div>
+                    <button type="button" class="sample-btn" onclick="applySampleExample()">
+                        <span>✨</span>
+                        <span>Khôi phục mẫu</span>
+                    </button>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label class="form-label" for="t2-husband-age">
+                            <span>Tuổi mụ Chồng (Âm lịch)</span>
+                        </label>
+                        <input type="number" id="t2-husband-age" class="form-control" inputmode="numeric" min="18" max="80" value="25" oninput="handleDirectAgeInput('husband', this.value)">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="t2-wife-age">
+                            <span>Tuổi mụ Vợ (Âm lịch)</span>
+                        </label>
+                        <input type="number" id="t2-wife-age" class="form-control" inputmode="numeric" min="18" max="60" value="23" oninput="handleDirectAgeInput('wife', this.value)">
+                    </div>
+
+                    <div class="form-group span-full-mobile">
+                        <label class="form-label" for="t2-month">
+                            <span>Tháng thụ thai (Âm lịch)</span>
+                        </label>
+                        <select id="t2-month" class="form-control" onchange="handleMonthSelect(this.value)"></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div id="main-result-banner" class="result-banner girl">
+                    <!-- Render bằng JS -->
+                </div>
+            </div>
+
+            <!-- Khối hướng dẫn chuẩn bị sức khỏe & canh ngày rụng trứng (Tab 2) -->
+            <div class="secret-guide-box" data-guide-slot></div>
+        </section>
+
+        <!-- TAB 3: TÍNH NGƯỢC TỪ NGÀY SINH -->
+        <section id="tab-panel-3" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">🔄 Tính Ngược Từ Ngày Sinh / Dự Sinh</h2>
+                        <p class="card-subtitle">Tự động chuyển đổi Âm - Dương lịch Việt Nam (2010–2036), đếm chính xác tháng 29/30 ngày và tháng nhuận</p>
+                    </div>
+                </div>
+
+                <!-- Tuổi vợ chồng -->
+                <div class="couple-grid" style="margin-bottom: 14px;">
+                    <div class="form-group">
+                        <label class="form-label" for="t3-husband-age">
+                            <span>Tuổi mụ Chồng (Âm lịch)</span>
+                        </label>
+                        <input type="number" id="t3-husband-age" class="form-control" inputmode="numeric" min="18" max="80" value="25" oninput="handleDirectAgeInput('husband', this.value)">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="t3-wife-age">
+                            <span>Tuổi mụ Vợ (Âm lịch)</span>
+                        </label>
+                        <input type="number" id="t3-wife-age" class="form-control" inputmode="numeric" min="18" max="60" value="23" oninput="handleDirectAgeInput('wife', this.value)">
+                    </div>
+                </div>
+
+                <!-- Chọn loại lịch & mốc ngày sinh -->
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                    <div class="mode-switch" style="flex: 1 1 240px;">
+                        <button type="button" class="mode-btn active" id="rev-cal-solar" onclick="setReverseCalendarType('SOLAR')">
+                            Dương lịch (Siêu âm)
+                        </button>
+                        <button type="button" class="mode-btn" id="rev-cal-lunar" onclick="setReverseCalendarType('LUNAR')">
+                            Âm lịch (Việt Nam)
+                        </button>
+                    </div>
+                    <div class="mode-switch" style="flex: 1 1 240px;">
+                        <button type="button" class="mode-btn active" id="rev-birth-due" onclick="setReverseBirthMode('DUE')">
+                            Ngày dự sinh (Đủ tháng)
+                        </button>
+                        <button type="button" class="mode-btn" id="rev-birth-actual" onclick="setReverseBirthMode('ACTUAL')">
+                            Ngày sinh thực tế (Sinh non)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nhập ngày Dương lịch -->
+                <div id="rev-solar-inputs" class="form-grid-3" style="margin-bottom: 12px;">
+                    <div class="form-group">
+                        <label class="form-label" for="rev-solar-day"><span>Ngày</span></label>
+                        <select id="rev-solar-day" class="form-control" onchange="renderReverseCalc()"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="rev-solar-month"><span>Tháng</span></label>
+                        <select id="rev-solar-month" class="form-control" onchange="syncSolarDays(); renderReverseCalc();"></select>
+                    </div>
+                    <div class="form-group span-full-mobile">
+                        <label class="form-label" for="rev-solar-year"><span>Năm (2010–2036)</span></label>
+                        <select id="rev-solar-year" class="form-control" onchange="syncSolarDays(); renderReverseCalc();"></select>
+                    </div>
+                </div>
+
+                <!-- Nhập ngày Âm lịch -->
+                <div id="rev-lunar-inputs" class="form-grid-3 hidden" style="margin-bottom: 12px;">
+                    <div class="form-group">
+                        <label class="form-label" for="rev-lunar-day"><span>Ngày Âm lịch</span></label>
+                        <select id="rev-lunar-day" class="form-control" onchange="renderReverseCalc()"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="rev-lunar-month"><span>Tháng Âm lịch</span></label>
+                        <select id="rev-lunar-month" class="form-control" onchange="syncLunarDays(); renderReverseCalc();"></select>
+                    </div>
+                    <div class="form-group span-full-mobile">
+                        <label class="form-label" for="rev-lunar-year"><span>Năm Âm lịch (2010–2036)</span></label>
+                        <select id="rev-lunar-year" class="form-control" onchange="populateLunarMonths(); syncLunarDays(); renderReverseCalc();"></select>
+                    </div>
+                </div>
+
+                <!-- Nhập số tháng/ngày sinh thiếu cho trường hợp sinh non -->
+                <div id="rev-preterm-inputs" class="couple-grid hidden" style="background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: var(--radius-md); padding: 12px; margin-bottom: 12px;">
+                    <div class="form-group">
+                        <label class="form-label" for="rev-missing-months">
+                            <span>Số tháng sinh thiếu</span>
+                            <span class="form-hint" style="background: #ffedd5; color: #c2410c;">0–4 tháng</span>
+                        </label>
+                        <input type="number" id="rev-missing-months" class="form-control" inputmode="numeric" min="0" max="4" value="0" oninput="renderReverseCalc()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="rev-missing-days">
+                            <span>Số ngày sinh thiếu</span>
+                            <span class="form-hint" style="background: #ffedd5; color: #c2410c;">0–29 ngày</span>
+                        </label>
+                        <input type="number" id="rev-missing-days" class="form-control" inputmode="numeric" min="0" max="29" value="0" oninput="renderReverseCalc()">
+                    </div>
+                </div>
+
+                <div class="reverse-result" id="reverse-calc-output">
+                    <!-- Render bằng JS -->
+                </div>
+            </div>
+
+            <!-- Khối hướng dẫn chuẩn bị sức khỏe & canh ngày rụng trứng (Tab 3) -->
+            <div class="secret-guide-box" data-guide-slot></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <div class="site-footer__brand">Tra Cứu Tháng Sinh Con Trai, Con Gái</div>
+            <p class="site-footer__description">
+                Công cụ tra cứu tháng sinh theo phương pháp dân gian, hỗ trợ người dùng tham khảo thông tin
+                và lên kế hoạch gia đình. Nội dung chỉ mang tính tham khảo.
+            </p>
+            <div class="site-footer__contact">
+                <span class="site-footer__contact-label">Liên hệ hỗ trợ:</span>
+                <a href="tel:0918323458">0918 323 458</a>
+                <span class="site-footer__separator">·</span>
+                <a href="https://zalo.me/0918323458" target="_blank" rel="noopener noreferrer">Chat qua Zalo</a>
+            </div>
+            <div class="site-footer__copyright">
+                © <span id="footer-year">2026</span> Bản quyền thuộc về Tra Cứu Tháng Sinh Con Trai, Con Gái
+            </div>
+        </div>
+    </footer>
+
+    <aside id="pwa-update-toast" class="update-toast" role="status" aria-live="polite" hidden>
+        <div class="update-toast__copy">
+            <div class="update-toast__title">Có phiên bản mới</div>
+            <div class="update-toast__desc">Bản cập nhật đã được tải về. Cập nhật để sử dụng phiên bản mới nhất.</div>
+        </div>
+        <div class="update-toast__actions">
+            <button type="button" class="update-toast__apply" id="pwa-update-now">Cập nhật ngay</button>
+            <button type="button" class="update-toast__later" id="pwa-update-later">Để sau</button>
+        </div>
+    </aside>
+
+
+    <script>document.getElementById("footer-year").textContent = new Date().getFullYear();</script>
+    <script src="./app.js" defer></script>
+    <script src="./pwa-register.js" defer></script>
+</body>
+</html>
