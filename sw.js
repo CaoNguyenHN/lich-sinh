@@ -1,6 +1,6 @@
 /* Service worker: offline shell + controlled activation of downloaded updates. */
 const CACHE_PREFIX = "tra-cuu-thang-sinh-";
-const CACHE_NAME = CACHE_PREFIX + "v1.0.1";
+const CACHE_NAME = CACHE_PREFIX + "v1.0.2";
 const APP_SHELL = [
   "./",
   "./index.html",
