@@ -4,7 +4,7 @@
 - `index.html`: giao diện ứng dụng.
 - `styles.css`: toàn bộ CSS tách riêng.
 - `app.js`: mã nghiệp vụ gốc được tách từ HTML người dùng cung cấp.
-- `pwa-register.js`: đăng ký Service Worker, kiểm tra cập nhật và hiển thị thông báo.
+- `pwa-register.js`: đăng ký Service Worker, kiểm tra cập nhật (tự động + nút thủ công) và hiển thị thông báo.
 - `sw.js`: lưu bộ khung ứng dụng để chạy offline và quản lý kích hoạt phiên bản mới.
 - `manifest.webmanifest`: cấu hình cài đặt PWA.
 - `icons/`: biểu tượng ứng dụng.
@@ -23,10 +23,10 @@ Footer hiện hiển thị tên ứng dụng, mô tả ngắn, số hỗ trợ *
 ## Phát hành phiên bản mới
 Mỗi lần cập nhật:
 1. Sửa `app.js`, `styles.css` hoặc `index.html`.
-2. Trong `sw.js`, đổi `CACHE_NAME` từ `...-v1.0.1` sang phiên bản mới, ví dụ `...-v1.0.1`. Đây là bước bắt buộc để tạo cache mới.
-3. Tải các tệp mới lên hosting, ưu tiên tải `sw.js` sau cùng.
-4. Người dùng mở ứng dụng khi có mạng: trình duyệt kiểm tra Service Worker, tải các tài nguyên trong `APP_SHELL` ở nền. Khi bản mới đã cài xong, thông báo “Có phiên bản mới” xuất hiện.
-5. “Cập nhật ngay” kích hoạt worker mới và tải lại trang; “Để sau” giữ phiên bản đang chạy đến lần sau.
+2. Trong `sw.js`, chỉ đổi **một dòng** `const VERSION = "1.0.3";` sang số mới (ví dụ `"1.0.4"`). Số này tự động dùng làm tên cache, số phiên bản ở chân trang và trong thông báo cập nhật.
+3. Đẩy/tải toàn bộ tệp lên hosting.
+4. Người dùng sẽ nhận thông báo "Có phiên bản mới" khi: mở ứng dụng, quay lại ứng dụng từ nền, có mạng trở lại, hoặc bấm **Kiểm tra cập nhật** ở chân trang (kết quả hiện ngay: "đang dùng bản mới nhất" / "có phiên bản mới" / "không có mạng").
+5. “Cập nhật ngay” kích hoạt worker mới và tải lại trang; “Để sau” giữ phiên bản đang chạy, thông báo sẽ hiện lại ở lần kiểm tra sau.
 
 ## Lưu ý vận hành
 - Không xóa hoặc đổi tên các tệp đang được liệt kê trong `APP_SHELL` nếu chưa sửa danh sách trong `sw.js`.

@@ -300,6 +300,12 @@
                 <span class="site-footer__separator">·</span>
                 <a href="https://caonguyenhn.github.io/lich/" target="_blank" rel="noopener noreferrer">Lịch Ngày Tốt</a>
             </div>
+            <div class="site-footer__update">
+                <span class="site-footer__version">Phiên bản <span id="app-version">…</span></span>
+                <span class="site-footer__separator">·</span>
+                <button type="button" class="site-footer__check" id="pwa-check-update">Kiểm tra cập nhật</button>
+                <div class="site-footer__status" id="pwa-check-status" role="status" aria-live="polite"></div>
+            </div>
             <div class="site-footer__copyright">
                 © <span id="footer-year">2026</span> Bản quyền thuộc về Tra Cứu Tháng Sinh Con Trai, Con Gái
             </div>
@@ -309,7 +315,7 @@
     <aside id="pwa-update-toast" class="update-toast" role="status" aria-live="polite" hidden>
         <div class="update-toast__copy">
             <div class="update-toast__title">Có phiên bản mới</div>
-            <div class="update-toast__desc">Bản cập nhật đã được tải về. Cập nhật để sử dụng phiên bản mới nhất.</div>
+            <div class="update-toast__desc" id="pwa-update-desc">Bản cập nhật đã được tải về. Cập nhật để sử dụng phiên bản mới nhất.</div>
         </div>
         <div class="update-toast__actions">
             <button type="button" class="update-toast__apply" id="pwa-update-now">Cập nhật ngay</button>

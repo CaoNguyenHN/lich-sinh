@@ -1,6 +1,13 @@
-/* Service worker: offline shell + controlled activation of downloaded updates. */
+/* Service worker: offline shell + controlled activation of downloaded updates.
+ *
+ * KHI PHÁT HÀNH BẢN MỚI: chỉ cần đổi VERSION bên dưới (ví dụ "1.0.3" -> "1.0.4").
+ * Số này đồng thời là: tên cache, số phiên bản hiển thị ở chân trang và
+ * số phiên bản trong thông báo cập nhật.
+ */
+const VERSION = "1.0.3";
+
 const CACHE_PREFIX = "tra-cuu-thang-sinh-";
-const CACHE_NAME = CACHE_PREFIX + "v1.0.2";
+const CACHE_NAME = CACHE_PREFIX + "v" + VERSION;
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -15,8 +22,15 @@ const APP_SHELL = [
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
-    // Do not skipWaiting here: let the user choose when to activate an update.
+    // QUAN TRỌNG: cache "reload" bỏ qua HTTP cache của trình duyệt/CDN (GitHub Pages
+    // giữ tệp 10 phút). Nếu dùng cache.addAll() mặc định, cache của bản mới có thể
+    // chứa lại tệp CŨ -> báo "đã cập nhật" nhưng nội dung vẫn là bản cũ.
+    await Promise.all(APP_SHELL.map(async (path) => {
+      const response = await fetch(new Request(path, { cache: "reload" }));
+      if (!response.ok) throw new Error("Không tải được " + path + " (" + response.status + ")");
+      await cache.put(path, response);
+    }));
+    // Không skipWaiting ở đây: để người dùng tự chọn thời điểm kích hoạt bản mới.
   })());
 });
 
@@ -30,7 +44,14 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+  const data = event.data || {};
+  if (data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  } else if (data.type === "GET_VERSION") {
+    const reply = { type: "VERSION", version: VERSION };
+    if (event.ports && event.ports[0]) event.ports[0].postMessage(reply);
+    else if (event.source) event.source.postMessage(reply);
+  }
 });
 
 self.addEventListener("fetch", (event) => {
@@ -39,21 +60,19 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Cache-first keeps HTML and assets on the same installed release.
-  // The new release is downloaded into its own cache during SW installation.
+  // Cache-first, nhưng CHỈ đọc cache của chính phiên bản này (không đọc lẫn cache bản khác),
+  // để HTML và tài nguyên luôn thuộc cùng một bản phát hành.
   event.respondWith((async () => {
-    const cached = await caches.match(request);
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request, { ignoreSearch: request.mode === "navigate" });
     if (cached) return cached;
     try {
       const response = await fetch(request);
-      if (response && response.ok) {
-        const cache = await caches.open(CACHE_NAME);
-        cache.put(request, response.clone());
-      }
+      if (response && response.ok) cache.put(request, response.clone());
       return response;
     } catch (_) {
       if (request.mode === "navigate") {
-        return (await caches.match("./index.html")) || Response.error();
+        return (await cache.match("./index.html")) || Response.error();
       }
       return Response.error();
     }
