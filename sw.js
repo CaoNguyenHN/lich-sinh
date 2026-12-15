@@ -4,7 +4,7 @@
  * Số này đồng thời là: tên cache, số phiên bản hiển thị ở chân trang và
  * số phiên bản trong thông báo cập nhật.
  */
-const VERSION = "1.0.3";
+const VERSION = "1.0.2";
 
 const CACHE_PREFIX = "tra-cuu-thang-sinh-";
 const CACHE_NAME = CACHE_PREFIX + "v" + VERSION;
